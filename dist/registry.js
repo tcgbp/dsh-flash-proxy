@@ -52,19 +52,30 @@ export function regQueryRunner(command, args, timeoutMs) {
     });
 }
 /**
- * Read the WinINet Internet Settings key and parse the values we care about.
+ * The all-defaults snapshot used as the degraded / starting shape. Every
+ * reader composes from this single source of truth so the fallback shape
+ * cannot drift between the six call sites that previously inlined it.
  *
- * @param runner   command runner (injectable; defaults to regQueryRunner)
- * @param timeoutMs per-reg-query timeout
+ * @param error optional error code to attach to the degraded snapshot
  */
-export async function readWinINetRegistry(runner = regQueryRunner, timeoutMs = 4000) {
-    const degraded = {
+function degradedSnapshot(error) {
+    const base = {
         proxyEnable: false,
         proxyServer: '',
         proxyOverride: '',
         autoConfigUrl: null,
         autoDetect: false,
     };
+    return error ? { ...base, error } : base;
+}
+/**
+ * Read the WinINet Internet Settings key and parse the values we care about.
+ *
+ * @param runner   command runner (injectable; defaults to regQueryRunner)
+ * @param timeoutMs per-reg-query timeout
+ */
+export async function readWinINetRegistry(runner = regQueryRunner, timeoutMs = 4000) {
+    const degraded = degradedSnapshot();
     if (!isWindows()) {
         return { ...degraded, error: 'registry-unsupported-platform' };
     }
@@ -101,13 +112,7 @@ export async function readWinINetRegistry(runner = regQueryRunner, timeoutMs = 4
  * @param timeoutMs per-`scutil` timeout
  */
 export async function readMacOSProxy(runner = regQueryRunner, timeoutMs = 4000) {
-    const degraded = {
-        proxyEnable: false,
-        proxyServer: '',
-        proxyOverride: '',
-        autoConfigUrl: null,
-        autoDetect: false,
-    };
+    const degraded = degradedSnapshot();
     if (!isMacOS()) {
         return { ...degraded, error: 'macos-unsupported-platform' };
     }
@@ -142,13 +147,7 @@ export async function readMacOSProxy(runner = regQueryRunner, timeoutMs = 4000) 
  * Exported so tests can feed a fixture without a real `scutil`.
  */
 export function parseMacOSProxyJson(jsonText) {
-    const degraded = {
-        proxyEnable: false,
-        proxyServer: '',
-        proxyOverride: '',
-        autoConfigUrl: null,
-        autoDetect: false,
-    };
+    const degraded = degradedSnapshot();
     let data;
     try {
         data = JSON.parse(String(jsonText || ''));
@@ -196,13 +195,6 @@ export function parseMacOSProxyJson(jsonText) {
  * Accepts the same keys, in both `name : value` and `name = value` forms.
  */
 export function parseMacOSProxyText(text) {
-    const degraded = {
-        proxyEnable: false,
-        proxyServer: '',
-        proxyOverride: '',
-        autoConfigUrl: null,
-        autoDetect: false,
-    };
     const values = {};
     const exceptions = [];
     const lines = String(text || '').split(/\r?\n/);
@@ -252,14 +244,7 @@ export async function readSystemProxy(runner, timeoutMs) {
         return readWinINetRegistry(runner, timeoutMs);
     if (isMacOS())
         return readMacOSProxy(runner, timeoutMs);
-    const degraded = {
-        proxyEnable: false,
-        proxyServer: '',
-        proxyOverride: '',
-        autoConfigUrl: null,
-        autoDetect: false,
-    };
-    return { ...degraded, error: 'system-proxy-unsupported-platform' };
+    return degradedSnapshot('system-proxy-unsupported-platform');
 }
 /**
  * Normalize a macOS proxy host/port pair into `host:port` (scheme-less, so it
@@ -312,13 +297,7 @@ function strOrNull(v) {
  * rely on section banners (`\[HKEY...\]`) since we query a single leaf key.
  */
 export function parseWinINetOutput(output) {
-    const snapshot = {
-        proxyEnable: false,
-        proxyServer: '',
-        proxyOverride: '',
-        autoConfigUrl: null,
-        autoDetect: false,
-    };
+    const snapshot = degradedSnapshot();
     const lines = String(output || '').split(/\r?\n/);
     for (const raw of lines) {
         const line = raw.trim();
