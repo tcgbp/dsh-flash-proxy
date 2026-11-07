@@ -33,6 +33,12 @@
     "dsh-flash"
   ],
   "dsh": {
+    "capabilities": [
+      "network:egress"
+    ],
+    "labels": [
+      "remote-access"
+    ],
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
