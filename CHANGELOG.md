@@ -11,6 +11,25 @@ chain analysis, the read-only proxy-environment inventory, and the diagnostics
 log. It registers its switches and its log through the core `dsh-flash`
 `quickControl` registry.
 
+## 0.2.3
+
+A patch that carries the client discovery change already on `master`, together
+with the metadata installers and the DSH conformance checker read:
+
+- **Client** — the secondary discovery path listens for `dsh-flash:ready`
+  instead of `dock-flash:ready`, following the package rename. The primary path
+  (`ctx.inject(['quickControl'])`, which also fires when the service arrives
+  after the plugin) and the synchronous `ctx.get('quickControl')` check are
+  unchanged, so registration does not depend on either event.
+- `engines.dsh` is declared (`>=0.2.1-rc.1 <0.3.0`), so the host can judge
+  compatibility before installing instead of guessing.
+- `dsh.capabilities: ["network:egress"]` covers the plugin's outbound `fetch`
+  calls (`dist/index.js`, `lib/client.js`); `dsh.labels: ["remote-access"]`
+  discloses the HTTP routes it registers on the host web server. Both are
+  declarations for disclosure — the host does not enforce them yet.
+- `dist/` is rebuilt so the committed build output matches `src/` (the 0.2.1
+  refactor had left it stale).
+
 ## 0.2.2
 
 **Release engineering only — no runtime behaviour change.** The publish workflow is
