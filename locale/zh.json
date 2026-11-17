@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "系统代理",
+    "description": "DSH 的系统代理控制 —— 通过 `dsh-flash` 快捷控制注册表提供 NO_PROXY 策略、连接诊断与代理环境清单。",
+    "detail": "README.zh-CN.md"
+  }
+}

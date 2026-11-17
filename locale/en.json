@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "System Proxy",
+    "description": "System proxy control for DSH — NO_PROXY policy, connection diagnostics, and proxy environment inventory via the `dsh-flash` QuickControl registry.",
+    "detail": "README.md"
+  }
+}
