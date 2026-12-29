@@ -11,6 +11,13 @@ chain analysis, the read-only proxy-environment inventory, and the diagnostics
 log. It registers its switches and its log through the core `dsh-flash`
 `quickControl` registry.
 
+## 0.2.4
+
+**兼容声明放宽，无功能改动。** `engines.dsh` 由 `>=0.2.1-rc.1 <0.3.0` 改为 `>=0.2.1-rc.1 <1.0.0-0`，DSH 0.4.0 起不再因上限拒载；0.2.x 下限不变，1.0 作为下一道兼容闸门。已用 DSH 自身的 `evaluatePluginCompatibility()` 在 0.4.0-rc.1 上实测通过。
+
+本版同时带上 `193f0eb`：补齐语言元数据并把 `README.zh-CN.md` 纳入发布清单。
+
+
 ## 0.2.3
 
 A patch that carries the client discovery change already on `master`, together
